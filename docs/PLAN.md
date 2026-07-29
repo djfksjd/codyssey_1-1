@@ -25,7 +25,7 @@
 - [ ] Docker 설치·운영·검증 로그
 - [x] Git 설정 및 공개 GitHub 저장소 연동
 - [x] `main` 브랜치 Ruleset 적용
-- [ ] VSCode 연동 화면 증거
+- [x] VSCode 연동 화면 증거
 - [ ] 문제 해결 과정 2건 이상
 - [ ] 재현 방법과 결과 확인 링크
 
@@ -772,7 +772,7 @@ docker volume inspect workspace-data
 - [x] 최초 커밋과 푸시
 - [x] `main` 브랜치 Ruleset 적용
 - [x] VSCode에서 GitHub 로그인
-- [ ] VSCode Source Control 연결 화면 캡처
+- [x] VSCode Git Graph에서 `main`과 `origin/main` 연결 화면 캡처
 
 #### 실행할 명령 예시
 

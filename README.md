@@ -25,7 +25,7 @@
 - [x] 공개 GitHub 저장소 생성 및 원격 연결
 - [x] `main` 브랜치 Ruleset 적용
 - [x] VSCode GitHub 로그인
-- [ ] VSCode 연동 화면 캡처 및 첨부
+- [x] VSCode 연동 화면 캡처 및 첨부
 - [ ] 트러블슈팅 2건 이상 정리
 
 ## 3. 실행 환경
@@ -228,7 +228,13 @@ main [origin/main]
 
 `origin`은 로컬 저장소가 연결된 기본 원격 저장소의 관례적인 이름이다. `origin/main`은 GitHub에 있는 원격 `main` 브랜치를 나타낸다.
 
-### 4-6. `main` 브랜치 Ruleset 적용
+### 4-6. VSCode와 GitHub 연동 증거
+
+VSCode Git Graph에서 로컬 `main` 브랜치와 원격 추적 브랜치 `origin/main`, 두 개의 커밋 이력을 확인했다. 이를 통해 VSCode가 현재 Git 저장소를 인식하고 있으며 로컬 브랜치가 GitHub 원격 브랜치와 연결되어 있음을 확인할 수 있다.
+
+![VSCode에서 확인한 main과 origin/main 연결](docs/images/github-vscode.png)
+
+### 4-7. `main` 브랜치 Ruleset 적용
 
 GitHub 계정과 현재 저장소 이름을 명령으로 조회한 뒤 Ruleset을 생성했다.
 
@@ -283,7 +289,7 @@ gh api "/repos/$GH_OWNER_NAME/$GH_REPO_NAME/rulesets" \
 
 Ruleset 설정 화면: [Protect main branch](https://github.com/djfksjd/codyssey_1-1/rules/19972470)
 
-### 4-7. 앞으로 사용할 작업 흐름
+### 4-8. 앞으로 사용할 작업 흐름
 
 Ruleset 적용 후에는 `main`에 직접 푸시하지 않고 작업 브랜치에서 변경한 다음 Pull Request로 병합한다.
 
