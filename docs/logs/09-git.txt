@@ -1,0 +1,130 @@
+Git/GitHub 설정 및 main 브랜치 Ruleset 실행 로그
+=====================================================
+
+주의:
+- 일회용 인증 코드와 토큰은 기록하지 않았다.
+- 개인 이메일은 마스킹했다.
+
+1. GitHub CLI 및 인증 확인
+---------------------------
+
+$ gh --version
+gh version 2.96.0
+
+$ gh auth status
+github.com
+  Logged in to github.com account djfksjd
+  Active account: true
+  Git operations protocol: https
+  Token: <마스킹>
+
+2. Git 사용자 정보와 기본 브랜치 확인
+--------------------------------------
+
+$ git config --get user.name
+djfksjd
+
+$ git config --get user.email
+<개인정보 보호를 위해 이메일 생략>
+
+$ git config --get init.defaultBranch
+main
+
+3. 최초 커밋 시도와 원인 확인
+------------------------------
+
+$ git commit -m "chore: initialize developer workspace project"
+On branch main
+
+Initial commit
+
+Untracked files:
+  .dockerignore
+  .gitignore
+  Dockerfile
+  README.md
+  docs/
+
+nothing added to commit but untracked files present
+
+원인:
+아직 git add를 실행하지 않아 커밋할 파일이 스테이징 영역에 없었다.
+
+해결:
+
+$ git add README.md Dockerfile .dockerignore .gitignore docs
+$ git status
+Changes to be committed:
+  new file: .dockerignore
+  new file: .gitignore
+  new file: Dockerfile
+  new file: README.md
+  new file: docs/PLAN.md
+  new file: docs/도커명령어.md
+
+$ git commit -m "chore: initialize developer workspace project"
+[main (root-commit) 0b68616] chore: initialize developer workspace project
+6 files changed, 1113 insertions(+)
+
+4. 공개 GitHub 저장소 생성 및 푸시
+----------------------------------
+
+$ GH_REPO_NAME="codyssey_1-1"
+$ gh repo create "$GH_REPO_NAME" --public --source=. --remote=origin --push
+Created repository djfksjd/codyssey_1-1 on github.com
+Added remote https://github.com/djfksjd/codyssey_1-1.git
+HEAD -> main
+branch 'main' set up to track 'origin/main'
+
+5. 원격 저장소와 브랜치 연결 확인
+----------------------------------
+
+$ git remote -v
+origin  https://github.com/djfksjd/codyssey_1-1.git (fetch)
+origin  https://github.com/djfksjd/codyssey_1-1.git (push)
+
+$ git branch -vv
+* main 75a12de [origin/main] chore: add initial .gitignore file
+
+6. GitHub 저장소 식별
+----------------------
+
+$ GH_OWNER_NAME=$(gh api user --jq '.login')
+$ GH_REPO_NAME=$(gh repo view --json name --jq '.name')
+$ echo "$GH_OWNER_NAME/$GH_REPO_NAME"
+djfksjd/codyssey_1-1
+
+7. main 브랜치 Ruleset 생성 결과
+---------------------------------
+
+Ruleset ID: 19972470
+Name: Protect main branch
+Target: branch
+Enforcement: active
+Source: djfksjd/codyssey_1-1
+Current user can bypass: never
+
+적용 규칙:
+- main 브랜치 삭제 금지
+- 강제 푸시 금지
+- 선형 커밋 기록 요구
+- Pull Request를 통한 변경 요구
+- 해결되지 않은 리뷰 대화가 없도록 요구
+- 개인 과제 수행을 위해 승인 요구 인원은 0명으로 설정
+
+8. Ruleset 검증
+----------------
+
+$ gh api "/repos/$GH_OWNER_NAME/$GH_REPO_NAME/rulesets" --jq '.[] | {id, name, enforcement, target}'
+{
+  "enforcement": "active",
+  "id": 19972470,
+  "name": "Protect main branch",
+  "target": "branch"
+}
+
+결론:
+공개 GitHub 저장소 생성, origin 연결, main 푸시 및 main 브랜치 보호
+Ruleset 적용을 완료했다. 이후 변경은 작업 브랜치와 Pull Request를
+통해 main에 반영한다.
+
