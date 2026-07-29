@@ -23,7 +23,9 @@
 - [ ] Docker 볼륨 데이터 영속성 증거
 - [ ] 터미널 및 파일 권한 실습 로그
 - [ ] Docker 설치·운영·검증 로그
-- [ ] Git 설정 및 GitHub/VSCode 연동 증거
+- [x] Git 설정 및 공개 GitHub 저장소 연동
+- [x] `main` 브랜치 Ruleset 적용
+- [ ] VSCode 연동 화면 증거
 - [ ] 문제 해결 과정 2건 이상
 - [ ] 재현 방법과 결과 확인 링크
 
@@ -431,14 +433,14 @@ README에는 핵심 결과를 요약하고, 상세 원본은 `docs/`에 보관�
 #### 실행할 명령 예시
 
 ```bash
-pwd
-uname -a
-sw_vers
-echo "$SHELL"
-orb version
-docker --version
-docker compose version
-git --version
+pwd : "지금 내가 어느 폴더(디렉토리)에 서 있어?"
+uname -a : "지금 내가 사용 중인 컴퓨터(또는 서버)의 운영체제(OS) 정보가 뭐야?"
+sw_vers : "지금 내 맥(macOS)의 상세 버전 정보가 뭐야?"
+echo "$SHELL" : "지금 내가 어떤 '비서'와 대화하고 있어?"
+orb version : 'OrbStack(오브스택)'이라는 프로그램의 버전을 확인하는 명령어
+docker --version : 엔진 버전
+docker compose version : 관리 도구 버전
+git --version : 깃 버전
 ```
 
 #### 완료 증거
@@ -458,28 +460,28 @@ git --version
 
 #### 수행할 항목
 
-- [ ] 현재 위치 확인: `pwd`
-- [ ] 일반/숨김 파일 목록 확인: `ls`, `ls -la`
-- [ ] 디렉토리 이동: `cd`
-- [ ] 디렉토리 생성: `mkdir`, `mkdir -p`
-- [ ] 파일 생성: `touch`
-- [ ] 파일 내용 작성 및 확인: `printf`, `cat`
-- [ ] 파일/디렉토리 복사: `cp`, `cp -R`
-- [ ] 이동 및 이름 변경: `mv`
-- [ ] 파일과 빈 디렉토리 삭제: `rm`, `rmdir`
+- [x] 현재 위치 확인: `pwd`
+- [x] 일반/숨김 파일 목록 확인: `ls`, `ls -la`
+- [x] 디렉토리 이동: `cd`
+- [x] 디렉토리 생성: `mkdir`, `mkdir -p`
+- [x] 파일 생성: `touch`
+- [x] 파일 내용 작성 및 확인: `printf`, `cat`
+- [x] 파일 복사: `cp`
+- [x] 이동 및 이름 변경: `mv`
+- [x] 파일과 빈 디렉토리 삭제: `rm`, `rmdir`
 
 #### 안전한 실습 흐름 예시
 
 ```bash
-mkdir -p practice/terminal/source
+mkdir -p practice/terminal/source -> -p: "중간에 없는 폴더가 있어도 에러 내지 말고, 경로에 필요한 모든 폴더를 한 번에 다 만들어줘"
 cd practice/terminal
 pwd
 ls -la
 touch source/hello.txt
-printf 'developer workspace\n' > source/hello.txt
-cat source/hello.txt
-cp source/hello.txt copied.txt
-mv copied.txt renamed.txt
+printf 'developer workspace\n' > source/hello.txt : >: 덮어쓰기. 파일이 있으면 내용을 싹 지우고 새로 씁니다., >>: 이어쓰기. 파일이 있으면 내용을 지우지 않고 맨 뒤에 내용을 추가
+cat source/hello.txt : cat은 파일의 내용을 화면에 보여주는 명령어
+cp source/hello.txt copied.txt : 안전하게 복사하고 싶다면 cp -i source/hello.txt copied.txt를 사용, copied.txt 대신 source/hello_backup.txt라고 적으면, source 폴더 안에 이름을 바꿔서 복사본을 만들 수도 있습니다.
+mv copied.txt renamed.txt : 이름 변경
 mkdir empty-directory
 rmdir empty-directory
 rm renamed.txt
@@ -762,13 +764,15 @@ docker volume inspect workspace-data
 
 #### 수행할 항목
 
-- [ ] Git 사용자 이름과 이메일 설정
-- [ ] 기본 브랜치를 `main`으로 설정
-- [ ] `git config --list` 결과에서 민감하거나 불필요한 경로를 확인하고 마스킹
-- [ ] GitHub 저장소 생성
-- [ ] 원격 저장소 연결
-- [ ] 최초 커밋과 푸시
-- [ ] VSCode에서 GitHub 로그인 및 Source Control 연결 확인
+- [x] Git 사용자 이름과 이메일 설정
+- [x] 기본 브랜치를 `main`으로 설정
+- [x] Git 설정 결과에서 민감하거나 불필요한 정보를 제외하고 기록
+- [x] 공개 GitHub 저장소 생성
+- [x] 원격 저장소 연결
+- [x] 최초 커밋과 푸시
+- [x] `main` 브랜치 Ruleset 적용
+- [x] VSCode에서 GitHub 로그인
+- [ ] VSCode Source Control 연결 화면 캡처
 
 #### 실행할 명령 예시
 

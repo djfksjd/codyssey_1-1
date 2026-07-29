@@ -1,0 +1,97 @@
+실행 환경 확인 로그
+=====================
+
+확인 일자: 2026-07-29
+
+주의:
+- 호스트명과 사용자 홈 디렉토리는 특정 PC 식별을 줄이기 위해 마스킹했다.
+- 아래 결과는 실제 터미널 명령의 핵심 출력이다.
+
+1. 현재 작업 디렉토리
+----------------------
+
+$ pwd
+<사용자별 경로>/내_컴퓨터에_개발자용_작업실_꾸미기
+
+확인 내용:
+현재 명령을 프로젝트 저장소의 루트 디렉토리에서 실행하고 있다.
+
+2. 운영체제와 커널
+------------------
+
+$ uname -a
+Darwin <호스트명 생략> 24.6.0 Darwin Kernel Version 24.6.0:
+Mon Jan 19 22:00:10 PST 2026;
+root:xnu-11417.140.69.708.3~1/RELEASE_X86_64 x86_64
+
+$ sw_vers
+ProductName:            macOS
+ProductVersion:         15.7.4
+BuildVersion:           24G517
+
+확인 내용:
+- 운영체제는 macOS 15.7.4다.
+- Darwin 커널 버전은 24.6.0이다.
+- CPU 실행 아키텍처는 x86_64다.
+
+3. Shell
+--------
+
+$ echo "$SHELL"
+/bin/zsh
+
+확인 내용:
+현재 사용자의 기본 로그인 셸은 zsh다.
+
+4. OrbStack
+-----------
+
+$ orb version
+Version: 2.2.1 (2020100)
+Commit: 0e182b501fcd9e05b99ffb363fce03610390c400 (v2.2.1)
+
+확인 내용:
+서울캠퍼스의 sudo 제한 환경에서 Docker 엔진을 제공하는 OrbStack
+2.2.1이 설치되어 있다.
+
+5. Docker
+---------
+
+$ docker --version
+Docker version 29.4.0, build 9d7ad9f
+
+확인 내용:
+Docker CLI 29.4.0을 터미널에서 사용할 수 있다.
+이 명령만으로 Docker 엔진의 실행 여부가 증명되지는 않으므로
+docker info와 hello-world 실행으로 추가 점검한다.
+
+6. Docker Compose
+-----------------
+
+$ docker compose version
+Docker Compose version v5.1.2
+
+확인 내용:
+Docker Compose v5.1.2를 docker compose 하위 명령으로 사용할 수 있다.
+
+7. Git
+------
+
+$ git --version
+git version 2.53.0
+
+확인 내용:
+Git 2.53.0을 사용하여 로컬 버전 관리를 수행한다.
+
+환경 요약
+---------
+
+OS: macOS 15.7.4
+Kernel: Darwin 24.6.0
+Architecture: x86_64
+Shell: zsh (/bin/zsh)
+OrbStack: 2.2.1
+Docker: 29.4.0
+Docker Compose: v5.1.2
+Git: 2.53.0
+
