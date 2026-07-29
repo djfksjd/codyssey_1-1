@@ -13,10 +13,10 @@
 ## 2. 수행 체크리스트
 
 - [x] 터미널 기본 조작
-- [ ] 파일과 디렉토리 권한 변경
+- [x] 파일과 디렉토리 권한 변경
 - [x] 실행 환경 및 Docker 버전 확인
-- [ ] Docker 엔진 동작 점검
-- [ ] Docker 이미지와 컨테이너 기본 운영
+- [x] Docker 엔진 동작 점검
+- [x] Docker 이미지와 컨테이너 기본 운영
 - [ ] Dockerfile 기반 커스텀 이미지 제작
 - [ ] 포트 매핑 접속 검증
 - [ ] 바인드 마운트 변경 반영 검증
@@ -26,7 +26,7 @@
 - [x] `main` 브랜치 Ruleset 적용
 - [x] VSCode GitHub 로그인
 - [x] VSCode 연동 화면 캡처 및 첨부
-- [ ] 트러블슈팅 2건 이상 정리
+- [x] 트러블슈팅 2건 이상 정리
 
 ## 3. 실행 환경
 
@@ -407,8 +407,357 @@ cd ../..
 
 전체 실행 기록: [docs/logs/02-terminal.txt](docs/logs/02-terminal.txt)
 
-## 6. 상세 로그
+## 6. 파일과 디렉토리 권한
+
+### 6-1. 권한 표기 방법
+
+macOS와 Linux에서는 파일과 디렉토리의 권한을 소유자, 그룹, 기타 사용자 순서로 표시한다.
+
+| 권한 | 숫자 | 파일에서의 의미 | 디렉토리에서의 의미 |
+|---|---:|---|---|
+| `r` | 4 | 파일 내용 읽기 | 내부 항목 목록 확인 |
+| `w` | 2 | 파일 내용 수정 | 내부 항목 생성·삭제 |
+| `x` | 1 | 파일 실행 | 디렉토리 진입 |
+
+숫자 권한은 각 권한 값을 더해서 계산한다.
+
+- `755` = `rwxr-xr-x`: 소유자는 읽기·쓰기·실행, 그룹과 기타 사용자는 읽기·실행
+- `644` = `rw-r--r--`: 소유자는 읽기·쓰기, 그룹과 기타 사용자는 읽기
+
+### 6-2. 실습 파일과 디렉토리 생성
+
+```bash
+mkdir -p practice/permissions/sample-dir
+touch practice/permissions/sample.txt
+```
+
+초기 권한을 확인했다.
+
+```bash
+ls -ld practice/permissions/sample-dir
+ls -l practice/permissions/sample.txt
+```
+
+```text
+drwxr-xr-x ... practice/permissions/sample-dir
+-rw-r--r-- ... practice/permissions/sample.txt
+```
+
+`ls -ld`는 디렉토리 안의 목록이 아니라 디렉토리 자체의 정보를 표시한다. 파일은 `ls -l`로 상세 권한을 확인했다.
+
+### 6-3. 파일 권한 변경
+
+파일에 실행 권한을 추가하기 위해 `755`로 변경했다.
+
+```bash
+chmod 755 practice/permissions/sample.txt
+ls -l practice/permissions/sample.txt
+```
+
+```text
+-rwxr-xr-x ... practice/permissions/sample.txt
+```
+
+다시 일반 문서 파일에 적합한 `644`로 변경했다.
+
+```bash
+chmod 644 practice/permissions/sample.txt
+ls -l practice/permissions/sample.txt
+```
+
+```text
+-rw-r--r-- ... practice/permissions/sample.txt
+```
+
+이 결과를 통해 `chmod 755`가 실행 권한 `x`를 추가하고, `chmod 644`가 실행 권한을 제거하는 것을 확인했다. `sample.txt`는 실행 프로그램이 아닌 빈 문서이므로 최종 권한은 `644`로 유지했다.
+
+### 6-4. 디렉토리 권한 변경
+
+`sample-dir`은 생성 직후부터 `755`였기 때문에 다시 `chmod 755`를 실행해도 표시가 달라지지 않았다.
+
+```text
+drwxr-xr-x ... practice/permissions/sample-dir
+```
+
+변경 전후를 명확히 비교하기 위해 소유자만 접근할 수 있는 `700`으로 변경한 뒤 다시 `755`로 복구했다.
+
+```bash
+chmod 700 practice/permissions/sample-dir
+ls -ld practice/permissions/sample-dir
+
+chmod 755 practice/permissions/sample-dir
+ls -ld practice/permissions/sample-dir
+```
+
+```text
+drwx------ ... practice/permissions/sample-dir
+drwxr-xr-x ... practice/permissions/sample-dir
+```
+
+- `700`은 소유자만 읽기·쓰기·진입할 수 있다.
+- `755`는 소유자가 모든 권한을 가지고, 그룹과 기타 사용자는 읽기와 진입이 가능하다.
+- 디렉토리의 `x`는 프로그램 실행이 아니라 해당 디렉토리 안으로 진입하고 내부 경로에 접근할 수 있는 권한이다.
+- 실습 후 파일은 `644`, 디렉토리는 `755`로 유지했다.
+
+### 6-5. 트러블슈팅 — 잘못된 디렉토리 경로
+
+- 문제: `ls` 명령이 `No such file or directory` 오류를 반환했다.
+- 원인 가설: 실제 디렉토리 이름과 명령에 입력한 경로가 다르다.
+- 확인: 생성 명령에는 `practice/permissions`를 사용했지만 조회 명령에는 `practice/permission`을 사용했다.
+- 해결: 끝에 `s`가 포함된 정확한 경로로 다시 실행했다.
+
+```bash
+ls -ld practice/permission/sample-dir
+```
+
+```text
+ls: practice/permission/sample-dir: No such file or directory
+```
+
+수정한 명령:
+
+```bash
+ls -ld practice/permissions/sample-dir
+```
+
+```text
+drwxr-xr-x ... practice/permissions/sample-dir
+```
+
+경로 오류가 발생하면 `pwd`, `ls`, 자동 완성 기능을 이용해 현재 위치와 실제 이름을 확인해야 한다.
+
+전체 실행 기록: [docs/logs/03-permissions.txt](docs/logs/03-permissions.txt)
+
+## 7. OrbStack과 Docker 기본 운영
+
+### 7-1. OrbStack 및 Docker 엔진 점검
+
+서울캠퍼스 환경에서는 sudo 권한 없이 Docker Engine을 사용하기 위해 OrbStack을 실행했다.
+
+```bash
+orb status
+docker context ls
+docker --version
+docker info
+```
+
+핵심 결과:
+
+```text
+OrbStack: Running
+Active Docker context: orbstack
+Docker Client: 29.4.0
+Docker Server: 29.4.0
+Operating System: OrbStack
+OSType: linux
+Architecture: x86_64
+Storage Driver: overlayfs
+```
+
+`docker info`에서 Client와 Server 정보가 모두 출력됐으므로 Docker CLI가 OrbStack의 Docker Engine과 정상적으로 통신하고 있음을 확인했다. 전체 출력에 포함된 개인 경로, 엔진 ID, 프록시 세부 정보는 공개 문서에서 제외했다.
+
+전체 점검 로그: [docs/logs/04-docker-check.txt](docs/logs/04-docker-check.txt)
+
+### 7-2. hello-world 실행
+
+```bash
+docker run --rm hello-world
+```
+
+```text
+Unable to find image 'hello-world:latest' locally
+Status: Downloaded newer image for hello-world:latest
+Hello from Docker!
+This message shows that your installation appears to be working correctly.
+```
+
+실행 흐름:
+
+1. Docker Client가 Docker Engine에 실행을 요청했다.
+2. 로컬에 이미지가 없어 Docker Hub에서 `hello-world` 이미지를 내려받았다.
+3. 이미지로 새 컨테이너를 만들었다.
+4. 컨테이너가 메시지를 출력했다.
+5. 주 프로세스 종료 후 `--rm` 옵션에 의해 컨테이너가 자동 삭제됐다.
+
+이미지는 남지만 컨테이너는 삭제되므로 `docker images`에서는 `hello-world`가 보이고 `docker ps -a`에는 해당 컨테이너가 보이지 않았다.
+
+### 7-3. 이미지 다운로드와 목록 확인
+
+```bash
+docker pull nginx:alpine
+docker images
+```
+
+```text
+IMAGE                ID             CONTENT SIZE
+hello-world:latest   c3cbe1cc1aa5   9.49kB
+nginx:alpine         4a73073bd557   27MB
+```
+
+- 이미지: 프로그램 실행에 필요한 파일과 설정을 담은 읽기 전용 설계도
+- 컨테이너: 이미지로 생성해 실제 프로세스가 동작하는 실행 인스턴스
+- `nginx:alpine`: `nginx` 이미지의 Alpine Linux 기반 태그
+
+### 7-4. NGINX 컨테이너 운영
+
+백그라운드 컨테이너를 생성했다.
+
+```bash
+docker run -d --name basic-nginx nginx:alpine
+```
+
+`-d`는 백그라운드 실행, `--name basic-nginx`는 컨테이너 이름 지정 옵션이다.
+
+자원 사용량을 한 번만 확인했다.
+
+```bash
+docker stats --no-stream
+```
+
+```text
+NAME          CPU %   MEM USAGE / LIMIT       MEM %   PIDS
+basic-nginx   0.00%   5.914MiB / 15.69GiB    0.04%   7
+```
+
+컨테이너를 정상 종료하고 상태를 확인했다.
+
+```bash
+docker stop basic-nginx
+docker ps -a
+```
+
+```text
+IMAGE          STATUS        NAMES
+nginx:alpine   Exited (0)    basic-nginx
+```
+
+`Exited (0)`은 컨테이너의 주 프로세스가 오류 없이 정상 종료됐다는 의미다. 마지막으로 정지된 컨테이너를 삭제했다.
+
+```bash
+docker rm basic-nginx
+```
+
+### 7-5. Ubuntu 일회성 컨테이너
+
+Ubuntu 컨테이너 안에서 현재 위치, 루트 디렉토리 목록, 문자열 출력을 실행했다.
+
+```bash
+docker run --name ubuntu-once ubuntu:24.04 \
+  bash -lc 'pwd; ls -la; echo "hello from ubuntu"'
+```
+
+핵심 결과:
+
+```text
+/
+.dockerenv
+bin -> usr/bin
+etc
+home
+usr
+var
+hello from ubuntu
+```
+
+명령 실행이 끝나자 컨테이너의 주 프로세스인 `bash`도 종료됐다.
+
+```bash
+docker ps -a
+docker logs ubuntu-once
+```
+
+```text
+IMAGE          STATUS       NAMES
+ubuntu:24.04   Exited (0)   ubuntu-once
+```
+
+`docker logs`에서 최초 실행 때 출력한 `/`, 파일 목록, `hello from ubuntu`를 다시 확인했다.
+
+### 7-6. 실행 중인 Ubuntu 컨테이너와 `exec`
+
+`sleep infinity`를 주 프로세스로 사용해 종료되지 않는 컨테이너를 백그라운드로 실행했다.
+
+```bash
+docker run -d --name ubuntu-running ubuntu:24.04 sleep infinity
+```
+
+실행 중인 컨테이너에서 추가 명령을 실행했다.
+
+```bash
+docker exec ubuntu-running \
+  bash -lc 'pwd; echo "exec keeps PID 1 running"'
+```
+
+```text
+/
+exec keeps PID 1 running
+```
+
+```bash
+docker ps
+```
+
+```text
+IMAGE          COMMAND            STATUS   NAMES
+ubuntu:24.04   "sleep infinity"   Up       ubuntu-running
+```
+
+`docker exec`으로 실행한 Bash가 끝나도 주 프로세스인 `sleep infinity`가 계속 실행되므로 컨테이너는 `Up` 상태를 유지했다. 실습이 끝난 뒤 두 Ubuntu 컨테이너를 삭제했다.
+
+```bash
+docker rm -f ubuntu-running ubuntu-once
+```
+
+### 7-7. `run`, `start`, `exec` 차이
+
+| 명령 | 동작 |
+|---|---|
+| `docker run IMAGE` | 이미지로 새 컨테이너를 생성하고 실행 |
+| `docker start CONTAINER` | 정지된 기존 컨테이너를 다시 실행 |
+| `docker exec CONTAINER CMD` | 실행 중인 컨테이너에서 추가 명령 실행 |
+
+### 7-8. 트러블슈팅 — `docker -ps -a`
+
+- 문제: `unknown shorthand flag: 'p' in -ps`
+- 원인: `ps`는 옵션이 아니라 Docker의 하위 명령인데 앞에 `-`를 붙였다.
+- 해결: Docker 명령 구조에 맞게 `docker ps -a`로 수정했다.
+
+```bash
+# 잘못된 명령
+docker -ps -a
+
+# 수정한 명령
+docker ps -a
+```
+
+### 7-9. 트러블슈팅 — hello-world 재시작 실패
+
+- 문제: `docker start hello-world`가 `No such container` 오류를 반환했다.
+- 원인: `hello-world`는 이미지 이름이며, `docker run --rm`으로 실행한 컨테이너는 종료 직후 자동 삭제됐다.
+- 해결: 새 컨테이너가 필요하면 `docker run --rm hello-world`를 다시 실행한다. 재시작할 컨테이너를 남기려면 `--rm` 없이 이름을 지정해야 한다.
+
+```bash
+docker run --name hello-test hello-world
+docker start -a hello-test
+```
+
+### 7-10. 트러블슈팅 — `--no-steam` 오타
+
+- 문제: `docker stats --no-steam`이 `unknown flag` 오류를 반환했다.
+- 원인: 올바른 옵션 이름은 `--no-stream`이다.
+- 해결: 도움말과 계획서의 명령을 확인하고 정확한 옵션으로 수정했다.
+
+```bash
+docker stats --no-stream
+```
+
+전체 운영 로그: [docs/logs/05-docker-basic.txt](docs/logs/05-docker-basic.txt)
+
+## 8. 상세 로그
 
 - [실행 환경 확인 로그](docs/logs/01-environment.txt)
 - [터미널 기본 조작 로그](docs/logs/02-terminal.txt)
+- [파일과 디렉토리 권한 로그](docs/logs/03-permissions.txt)
+- [OrbStack 및 Docker 엔진 점검 로그](docs/logs/04-docker-check.txt)
+- [Docker 이미지와 컨테이너 운영 로그](docs/logs/05-docker-basic.txt)
 - [Git/GitHub 설정 및 Ruleset 로그](docs/logs/09-git.txt)

@@ -1,0 +1,142 @@
+Docker 이미지와 컨테이너 기본 운영 로그
+======================================
+
+확인 일자: 2026-07-30
+
+1. NGINX 이미지 다운로드
+------------------------
+
+$ docker pull nginx:alpine
+Status: Downloaded newer image for nginx:alpine
+docker.io/library/nginx:alpine
+
+$ docker images
+IMAGE                ID             CONTENT SIZE
+hello-world:latest   c3cbe1cc1aa5   9.49kB
+nginx:alpine         4a73073bd557   27MB
+
+2. 명령 구조 오타
+-----------------
+
+$ docker -ps -a
+unknown shorthand flag: 'p' in -ps
+
+원인:
+ps는 옵션이 아니라 Docker의 하위 명령이다.
+
+수정:
+
+$ docker ps -a
+CONTAINER ID   IMAGE   COMMAND   CREATED   STATUS   PORTS   NAMES
+
+3. --rm 컨테이너 재시작 실패
+----------------------------
+
+$ docker start hello-world
+Error response from daemon: No such container: hello-world
+failed to start containers: hello-world
+
+원인:
+- hello-world는 이미지 이름이다.
+- docker run --rm으로 만든 컨테이너는 종료 직후 자동 삭제됐다.
+
+4. NGINX 컨테이너 실행
+----------------------
+
+$ docker run -d --name basic-nginx nginx:alpine
+77d341965d1e...
+
+$ docker stats --no-stream
+CONTAINER ID   NAME          CPU %   MEM USAGE / LIMIT      MEM %   PIDS
+77d341965d1e   basic-nginx   0.00%   5.914MiB / 15.69GiB   0.04%   7
+
+5. stats 옵션 오타
+------------------
+
+$ docker stats --no-steam
+unknown flag: --no-steam
+
+수정:
+
+$ docker stats --no-stream
+CONTAINER ID   NAME          CPU %   MEM USAGE / LIMIT      MEM %   PIDS
+77d341965d1e   basic-nginx   0.00%   5.914MiB / 15.69GiB   0.04%   7
+
+6. NGINX 컨테이너 종료와 삭제
+-----------------------------
+
+$ docker stop basic-nginx
+basic-nginx
+
+$ docker ps -a
+CONTAINER ID   IMAGE          STATUS       NAMES
+77d341965d1e   nginx:alpine   Exited (0)   basic-nginx
+
+$ docker rm basic-nginx
+basic-nginx
+
+확인:
+Exited (0)은 컨테이너 주 프로세스가 오류 없이 종료됐다는 의미다.
+
+7. Ubuntu 일회성 컨테이너
+-------------------------
+
+$ docker run --name ubuntu-once ubuntu:24.04 \
+  bash -lc 'pwd; ls -la; echo "hello from ubuntu"'
+Unable to find image 'ubuntu:24.04' locally
+Status: Downloaded newer image for ubuntu:24.04
+/
+total 16
+-rwxr-xr-x 1 root root 0 .dockerenv
+lrwxrwxrwx 1 root root 7 bin -> usr/bin
+drwxr-xr-x 1 root root   etc
+drwxr-xr-x 1 root root   home
+drwxr-xr-x 1 root root   usr
+drwxr-xr-x 1 root root   var
+hello from ubuntu
+
+$ docker ps -a
+CONTAINER ID   IMAGE          STATUS       NAMES
+a3d3cbb0b257   ubuntu:24.04   Exited (0)   ubuntu-once
+
+$ docker logs ubuntu-once
+/
+...
+hello from ubuntu
+
+확인:
+bash 명령이 끝나자 컨테이너의 주 프로세스가 종료되어 Exited (0)이 됐다.
+docker logs로 최초 실행 출력을 다시 확인했다.
+
+8. 실행 상태를 유지하는 Ubuntu 컨테이너
+----------------------------------------
+
+$ docker run -d --name ubuntu-running ubuntu:24.04 sleep infinity
+2598fa32799a...
+
+$ docker exec ubuntu-running \
+  bash -lc 'pwd; echo "exec keeps PID 1 running"'
+/
+exec keeps PID 1 running
+
+$ docker ps
+CONTAINER ID   IMAGE          COMMAND            STATUS   NAMES
+2598fa32799a   ubuntu:24.04   "sleep infinity"   Up       ubuntu-running
+
+확인:
+- sleep infinity가 PID 1 주 프로세스로 계속 실행된다.
+- docker exec의 Bash가 끝나도 주 프로세스가 남아 컨테이너는 Up 상태다.
+
+9. Ubuntu 컨테이너 정리
+-----------------------
+
+$ docker rm -f ubuntu-running ubuntu-once
+ubuntu-running
+ubuntu-once
+
+결론:
+- 이미지 다운로드와 목록 확인을 완료했다.
+- 컨테이너 생성, 실행, 상태 확인, 로그 확인, 자원 확인, 정지, 삭제를
+  완료했다.
+- docker run과 docker exec의 차이를 실제 상태로 확인했다.
+
