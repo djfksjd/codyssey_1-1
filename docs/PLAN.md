@@ -22,11 +22,11 @@
 - [ ] 바인드 마운트 변경 반영 증거
 - [ ] Docker 볼륨 데이터 영속성 증거
 - [ ] 터미널 및 파일 권한 실습 로그
-- [ ] Docker 설치·운영·검증 로그
+- [x] Docker 설치·운영·검증 로그
 - [x] Git 설정 및 공개 GitHub 저장소 연동
 - [x] `main` 브랜치 Ruleset 적용
-- [ ] VSCode 연동 화면 증거
-- [ ] 문제 해결 과정 2건 이상
+- [x] VSCode 연동 화면 증거
+- [x] 문제 해결 과정 2건 이상
 - [ ] 재현 방법과 결과 확인 링크
 
 ## 2. 프로젝트 폴더 구조와 파일별 작성 방법
@@ -419,29 +419,412 @@ README에는 핵심 결과를 요약하고, 상세 원본은 `docs/`에 보관�
 | 10 | 재현 테스트와 제출 전 보안 검사 | 2시간 | 최종 검수 결과 |
 | **합계** |  | **40시간** |  |
 
-## 4. 단계별 실행 계획
+## 4. 학습 개념 및 용어 정리
+
+실습 중 처음 접한 용어와 명령을 빠르게 다시 찾아볼 수 있도록 정리한다. 명령어 설명과 실제 실행 코드를 분리하여, 코드 블록은 그대로 복사해 실행할 수 있게 유지한다.
+
+### 4-1. 개발 환경 기본 용어
+
+| 용어 | 쉬운 설명 | 이 과제에서의 역할 |
+|---|---|---|
+| 운영체제(OS) | 컴퓨터의 하드웨어와 프로그램을 관리하는 기본 소프트웨어 | 현재 실습 환경이 macOS인지 확인 |
+| 커널(Kernel) | 운영체제의 핵심으로 CPU, 메모리, 장치를 직접 관리하는 부분 | `uname -a`로 Darwin 커널 정보 확인 |
+| 아키텍처(Architecture) | CPU가 명령을 처리하는 구조 | 현재 환경의 `x86_64` 여부 확인 |
+| 터미널(Terminal) | 셸과 문자로 명령을 주고받는 화면 또는 프로그램 | 모든 과제 명령을 입력하고 출력을 확인 |
+| 셸(Shell) | 사용자가 입력한 명령을 해석하여 운영체제에 전달하는 프로그램 | 현재 환경에서는 `/bin/zsh` 사용 |
+| CLI | Command Line Interface의 약자로, 문자 명령으로 프로그램을 조작하는 방식 | Docker와 Git을 명령어로 관리 |
+| GUI | Graphical User Interface의 약자로, 버튼과 창으로 프로그램을 조작하는 방식 | VSCode와 브라우저 화면 증거 확인 |
+| 호스트(Host) | Docker 컨테이너를 실행하는 실제 내 컴퓨터 | 포트 매핑과 바인드 마운트의 기준 |
+
+터미널은 명령을 입력하는 **공간**, 셸은 그 명령을 이해하고 처리하는 **명령 해석기**라고 구분할 수 있다.
+
+### 4-2. 실행 환경 확인 명령
+
+| 명령 | 무엇을 확인하는가 | 쉽게 말하면 |
+|---|---|---|
+| `pwd` | 현재 작업 디렉토리의 절대 경로 | “지금 어느 폴더에 있는가?” |
+| `uname -a` | 커널, 호스트, 아키텍처 등 시스템 정보 | “현재 시스템의 핵심 정보는 무엇인가?” |
+| `sw_vers` | macOS 제품명, 버전, 빌드 번호 | “설치된 macOS 버전은 무엇인가?” |
+| `echo "$SHELL"` | 현재 사용자의 기본 로그인 셸 | “어떤 명령 해석기를 사용하는가?” |
+| `orb version` | OrbStack 버전 | “설치된 OrbStack 버전은 무엇인가?” |
+| `docker --version` | Docker CLI 버전 | “Docker 명령 도구의 버전은 무엇인가?” |
+| `docker compose version` | Docker Compose 버전 | “Compose 관리 도구의 버전은 무엇인가?” |
+| `git --version` | Git 버전 | “설치된 Git 버전은 무엇인가?” |
+
+`docker --version`은 Docker 명령 도구가 설치됐다는 사실을 보여준다. Docker 엔진이 실제로 동작하는지는 `docker info`나 `docker run --rm hello-world`로 별도 확인해야 한다.
+
+### 4-3. 터미널 경로 용어
+
+| 용어 | 의미 | 예시 |
+|---|---|---|
+| 디렉토리 | 파일과 다른 디렉토리를 담는 공간. 일반적으로 폴더라고도 부른다. | `practice/terminal` |
+| 루트 디렉토리 | 파일 시스템의 가장 위에 있는 시작 지점 | `/` |
+| 홈 디렉토리 | 현재 사용자에게 할당된 기본 디렉토리 | `$HOME` |
+| 작업 디렉토리 | 현재 명령을 실행하고 있는 위치 | `pwd`로 확인 |
+| 절대 경로 | 루트부터 대상까지 전부 적은 경로 | `/Users/<사용자>/project` |
+| 상대 경로 | 현재 작업 디렉토리를 기준으로 적은 경로 | `source/hello.txt` |
+| `.` | 현재 디렉토리 | `docker build .` |
+| `..` | 상위 디렉토리 | `cd ..` |
+
+절대 경로는 위치가 분명하지만 개인 컴퓨터 경로에 종속될 수 있다. 상대 경로는 저장소 위치가 달라져도 같은 구조에서 재사용하기 쉬워 재현성에 유리하다.
+
+### 4-4. 터미널 명령과 옵션
+
+| 명령 또는 옵션 | 의미 | 사용 예 |
+|---|---|---|
+| `ls` | 디렉토리의 항목 목록 확인 | `ls` |
+| `-l` | 권한, 소유자, 크기, 수정 시각을 포함한 상세 형식 | `ls -l` |
+| `-a` | 이름이 `.`으로 시작하는 숨김 항목까지 모두 표시 | `ls -a` |
+| `-d` | 디렉토리 내부가 아니라 디렉토리 자체 정보를 표시 | `ls -ld sample-dir` |
+| `cd` | 작업 디렉토리 이동 | `cd practice/terminal` |
+| `mkdir` | 디렉토리 생성 | `mkdir source` |
+| `mkdir -p` | 필요한 상위 디렉토리까지 함께 생성하고, 이미 존재해도 오류를 내지 않음 | `mkdir -p practice/terminal/source` |
+| `touch` | 파일이 없으면 빈 파일을 생성하고, 있으면 수정 시각 갱신 | `touch hello.txt` |
+| `cat` | 파일 내용을 표준 출력으로 표시 | `cat hello.txt` |
+| `cp` | 파일이나 디렉토리 복사 | `cp hello.txt backup.txt` |
+| `cp -i` | 덮어쓰기 전에 사용자에게 확인 | `cp -i hello.txt backup.txt` |
+| `mv` | 파일 또는 디렉토리 이동, 같은 위치에서는 이름 변경 | `mv old.txt new.txt` |
+| `rm` | 파일 삭제 | `rm sample.txt` |
+| `rmdir` | 비어 있는 디렉토리 삭제 | `rmdir empty-directory` |
+
+`ls -la`처럼 짧은 옵션은 합쳐 쓸 수 있다. 이 명령은 `ls -l -a`와 같은 의미다.
+
+### 4-5. 리다이렉션과 표준 출력
+
+명령이 터미널 화면으로 내보내는 결과를 **표준 출력(stdout)**이라고 한다. 리다이렉션을 사용하면 이 출력을 화면 대신 파일로 보낼 수 있다.
+
+| 기호 | 의미 | 주의사항 |
+|---|---|---|
+| `>` | 출력을 파일에 덮어쓰기 | 기존 내용이 있으면 지워지고 새 내용으로 바뀜 |
+| `>>` | 출력을 파일 끝에 추가 | 기존 내용을 유지하고 새 내용을 이어 붙임 |
+| `2>` | 오류 출력을 파일로 보내기 | 일반 출력과 오류 출력을 구분할 때 사용 |
+| `2>&1` | 오류 출력을 일반 출력과 같은 곳으로 보내기 | 명령 결과와 오류를 하나의 로그에 저장할 때 사용 |
+| `\|` | 앞 명령의 출력을 다음 명령의 입력으로 전달 | `docker info 2>&1 \| tee log.txt` |
+
+예시:
+
+```bash
+# 파일을 새 내용으로 덮어쓴다.
+printf 'developer workspace\n' > source/hello.txt
+
+# 기존 내용 뒤에 한 줄을 추가한다.
+printf 'second line\n' >> source/hello.txt
+
+# 화면으로 확인하면서 파일에도 저장한다.
+docker info 2>&1 | tee docs/logs/04-docker-check.txt
+```
+
+### 4-6. 파일 권한 용어
+
+권한 문자열은 다음 순서로 읽는다.
+
+```text
+-rwxr-xr-x
+│├─┬┘├─┬┘├─┬┘
+│ │   │   └── 기타 사용자 권한
+│ │   └────── 그룹 권한
+│ └────────── 소유자 권한
+└──────────── 파일 종류(-: 파일, d: 디렉토리)
+```
+
+| 권한 | 숫자 | 파일 | 디렉토리 |
+|---|---:|---|---|
+| `r` | 4 | 내용 읽기 | 내부 항목 이름 확인 |
+| `w` | 2 | 내용 수정 | 내부 항목 생성·삭제 |
+| `x` | 1 | 프로그램으로 실행 | 디렉토리 진입 및 내부 경로 접근 |
+
+숫자 권한은 각 사용자 범주의 권한 값을 더해서 계산한다.
+
+- `7 = 4 + 2 + 1` → `rwx`
+- `6 = 4 + 2` → `rw-`
+- `5 = 4 + 1` → `r-x`
+- `0` → `---`
+
+따라서 `755`는 `rwxr-xr-x`, `644`는 `rw-r--r--`, `700`은 `rwx------`를 의미한다.
+
+### 4-7. Docker 기본 용어
+
+| 용어 | 의미 | 비유 |
+|---|---|---|
+| Docker Engine | 이미지와 컨테이너를 실제로 생성·실행하는 백그라운드 엔진 | 작업을 수행하는 엔진 |
+| Docker CLI | `docker` 명령을 입력해 엔진에 요청하는 도구 | 엔진에 보내는 조종 장치 |
+| OrbStack | macOS에서 Docker Engine을 실행할 수 있게 제공하는 환경 | Docker가 작동하는 작업 공간 |
+| 이미지(Image) | 실행에 필요한 파일과 설정을 담은 읽기 전용 템플릿 | 컨테이너를 만드는 설계도 |
+| 컨테이너(Container) | 이미지로 생성한 격리된 실행 인스턴스 | 설계도로 실제 만든 실행 공간 |
+| Dockerfile | 커스텀 이미지를 만드는 과정을 작성한 파일 | 이미지 제작 설명서 |
+| 레지스트리(Registry) | 이미지를 저장하고 내려받는 원격 저장소 | 이미지 창고 |
+| Docker Hub | 대표적인 공개 Docker 이미지 레지스트리 | 공개 이미지 창고 |
+| 컨텍스트(Context) | Docker CLI가 명령을 보낼 엔진 연결 대상 | 조종할 Docker 엔진 선택 |
+| 포트 매핑 | 호스트 포트와 컨테이너 포트를 연결하는 설정 | 외부에서 컨테이너 서비스로 들어가는 통로 |
+| 바인드 마운트 | 호스트의 실제 경로를 컨테이너 경로에 직접 연결 | 내 폴더를 컨테이너와 공유 |
+| Docker 볼륨 | Docker가 관리하며 컨테이너와 분리해 보존하는 데이터 저장소 | 컨테이너를 지워도 남는 저장 공간 |
+
+### 4-8. Git과 GitHub 기본 용어
+
+| 용어 | 의미 |
+|---|---|
+| 저장소(Repository) | 프로젝트 파일과 Git 변경 이력이 저장되는 공간 |
+| 작업 디렉토리 | 실제 파일을 수정하는 현재 프로젝트 폴더 |
+| 스테이징 영역 | 다음 커밋에 포함할 변경을 임시로 선택하는 영역 |
+| 커밋(Commit) | 선택한 변경과 메시지를 하나의 이력으로 기록한 단위 |
+| 브랜치(Branch) | 기존 이력에서 독립적으로 작업하기 위한 변경 흐름 |
+| `main` | 이 프로젝트의 기본 브랜치 |
+| 원격 저장소(Remote) | GitHub처럼 네트워크를 통해 연결하는 외부 Git 저장소 |
+| `origin` | 기본 원격 저장소에 관례적으로 붙이는 이름 |
+| `origin/main` | 원격 저장소에 있는 `main` 브랜치를 가리키는 이름 |
+| Push | 로컬 커밋을 원격 저장소로 전송하는 작업 |
+| Pull Request(PR) | 작업 브랜치의 변경을 기본 브랜치에 병합하도록 제안·검토하는 기능 |
+| Ruleset | 브랜치 삭제, 강제 푸시, PR 요구 등을 제어하는 GitHub 보호 규칙 모음 |
+
+### 4-9. Docker 명령과 옵션
+
+Docker 명령은 일반적으로 `docker 명령 [옵션] 대상` 순서로 작성한다.
+
+| 명령 또는 옵션 | 의미 |
+|---|---|
+| `docker pull IMAGE` | 레지스트리에서 이미지를 다운로드 |
+| `docker images` | 로컬에 저장된 이미지 목록 확인 |
+| `docker run IMAGE` | 이미지로 새 컨테이너를 생성하고 실행 |
+| `docker start CONTAINER` | 정지된 기존 컨테이너를 다시 실행 |
+| `docker exec CONTAINER CMD` | 실행 중인 컨테이너 안에서 추가 명령 실행 |
+| `docker ps` | 실행 중인 컨테이너 목록 확인 |
+| `docker ps -a` | 정지·종료된 항목을 포함한 모든 컨테이너 확인 |
+| `docker logs CONTAINER` | 컨테이너의 표준 출력과 오류 로그 확인 |
+| `docker stats` | 컨테이너의 CPU·메모리 등 자원 사용량을 계속 확인 |
+| `docker stop CONTAINER` | 실행 중인 컨테이너를 정상 종료 |
+| `docker rm CONTAINER` | 정지된 컨테이너 삭제 |
+| `docker rmi IMAGE` | 로컬 이미지 삭제 |
+| `-d`, `--detach` | 컨테이너를 백그라운드에서 실행 |
+| `--name NAME` | 컨테이너에 알아보기 쉬운 이름 지정 |
+| `--rm` | 컨테이너의 주 프로세스가 끝나면 컨테이너 자동 삭제 |
+| `-f`, `--force` | 실행 중인 컨테이너를 강제로 종료하고 삭제 |
+| `--no-stream` | `docker stats`를 계속 갱신하지 않고 한 번만 출력 |
+
+#### 이미지 이름과 태그
+
+`nginx:alpine`은 `이미지이름:태그` 형식이다.
+
+- `nginx`: 웹 서버 프로그램을 담은 이미지 이름
+- `alpine`: 가벼운 Alpine Linux 기반 변형을 나타내는 태그
+- 태그를 생략하면 일반적으로 `latest`가 사용되지만, 재현성을 위해 명시적인 태그 사용을 권장한다.
+
+#### `run`, `start`, `exec` 차이
+
+| 명령 | 대상 | 동작 |
+|---|---|---|
+| `docker run` | 이미지 | 새 컨테이너를 생성하고 실행 |
+| `docker start` | 정지된 컨테이너 | 이미 존재하는 컨테이너를 다시 실행 |
+| `docker exec` | 실행 중인 컨테이너 | 컨테이너 내부에서 별도 명령 실행 |
+
+`docker run --rm hello-world`는 실행이 끝난 컨테이너를 자동 삭제한다. 따라서 이후 `docker start hello-world`를 실행해도 이름이 `hello-world`인 컨테이너가 존재하지 않아 재시작할 수 없다. `hello-world`는 이미지 이름일 뿐 자동으로 컨테이너 이름이 되지 않는다는 점도 구분해야 한다.
+
+#### 종료 상태
+
+- `Exited (0)`: 주 프로세스가 오류 없이 정상 종료
+- `Exited (0이 아닌 값)`: 오류, 잘못된 사용법 또는 다른 비정상 상황으로 종료됐을 가능성이 있음
+- 컨테이너는 주 프로세스가 끝나면 정지한다.
+
+#### Ubuntu 컨테이너 명령
+
+```bash
+bash -lc 'pwd; ls -la; echo "hello from ubuntu"'
+```
+
+- `bash`: Bash 셸 실행
+- `-l`: 로그인 셸처럼 환경을 초기화
+- `-c`: 뒤의 문자열을 명령으로 실행
+- 세미콜론(`;`): 여러 명령을 앞에서부터 순서대로 실행
+- `sleep infinity`: 종료하지 않고 계속 대기하는 주 프로세스
+
+### 4-10. Dockerfile 구성과 명령어
+
+Dockerfile은 커스텀 Docker 이미지를 만드는 과정을 위에서 아래 순서로 작성한 텍스트 파일이다. 파일 이름은 확장자 없이 정확히 `Dockerfile`로 사용한다.
+
+이 프로젝트는 `nginx:alpine`을 베이스 이미지로 사용하고, 직접 만든 `site/` 웹 페이지를 NGINX 기본 서비스 경로에 복사한다.
+
+#### 이 프로젝트에 사용할 Dockerfile
+
+```dockerfile
+FROM nginx:alpine
+
+LABEL org.opencontainers.image.title="developer-workspace-web"
+LABEL org.opencontainers.image.description="Docker workstation mission web server"
+
+COPY site/ /usr/share/nginx/html/
+
+EXPOSE 80
+
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD wget -qO- http://localhost/ > /dev/null || exit 1
+```
+
+#### 명령별 의미
+
+| 명령 | 의미 | 이 프로젝트에서의 목적 |
+|---|---|---|
+| `FROM nginx:alpine` | 커스텀 이미지의 출발점이 되는 베이스 이미지 지정 | 작은 Alpine Linux 기반 NGINX 웹 서버 사용 |
+| `LABEL key="value"` | 이미지에 설명용 메타데이터 추가 | 이미지 이름과 과제 목적 기록 |
+| `COPY site/ ...` | 빌드 컨텍스트의 파일을 이미지 내부로 복사 | 기본 NGINX 페이지를 직접 만든 웹 페이지로 교체 |
+| `EXPOSE 80` | 컨테이너가 80번 포트를 사용한다는 정보 기록 | NGINX의 기본 HTTP 포트 문서화 |
+| `HEALTHCHECK` | 컨테이너 안에서 서비스 정상 여부를 주기적으로 검사 | NGINX가 HTTP 응답을 반환하는지 확인 |
+
+#### `FROM` — 베이스 이미지
+
+```dockerfile
+FROM nginx:alpine
+```
+
+- Dockerfile의 첫 번째 실행 명령이다.
+- NGINX 설치와 기본 실행 설정을 직접 다시 만들지 않고 기존 이미지를 재사용한다.
+- `nginx`는 이미지 이름, `alpine`은 태그다.
+- 과제의 “기존 이미지 기반 커스텀 이미지 제작” 요구를 충족한다.
+
+#### `LABEL` — 이미지 설명 정보
+
+```dockerfile
+LABEL org.opencontainers.image.title="developer-workspace-web"
+LABEL org.opencontainers.image.description="Docker workstation mission web server"
+```
+
+- 프로그램 실행 동작에는 직접 영향을 주지 않는다.
+- 이미지의 이름, 설명, 버전, 작성자 같은 정보를 기록하는 메타데이터다.
+- `docker inspect developer-workspace-web:1.0`으로 확인할 수 있다.
+- 개인 이메일이나 민감정보는 라벨에 넣지 않는다.
+
+#### `COPY` — 웹 소스 복사
+
+```dockerfile
+COPY site/ /usr/share/nginx/html/
+```
+
+- 왼쪽 `site/`는 호스트의 빌드 컨텍스트 안에 있는 소스 디렉토리다.
+- 오른쪽 `/usr/share/nginx/html/`은 컨테이너 이미지 내부의 NGINX 기본 문서 경로다.
+- `site/index.html`과 `site/style.css`가 이미지 안으로 복사된다.
+- `COPY`의 소스 경로는 Dockerfile 위치가 아니라 **빌드 컨텍스트**를 기준으로 해석한다.
+
+저장소 루트에서 다음 명령을 실행하면 마지막 `.`이 빌드 컨텍스트가 된다.
+
+```bash
+docker build -t developer-workspace-web:1.0 .
+```
+
+따라서 현재 구조에서는 루트의 Dockerfile이 루트 아래 `site/`를 복사할 수 있다.
+
+#### `EXPOSE` — 컨테이너 포트 문서화
+
+```dockerfile
+EXPOSE 80
+```
+
+- NGINX가 컨테이너 내부의 80번 포트를 사용한다는 정보를 이미지에 기록한다.
+- `EXPOSE 80`만으로 호스트에서 접속할 수 있는 포트가 자동 생성되지는 않는다.
+- 실제 연결은 실행할 때 `-p 호스트포트:컨테이너포트`로 설정한다.
+
+```bash
+docker run -d --name workspace-web -p 8080:80 developer-workspace-web:1.0
+```
+
+```text
+호스트 localhost:8080 → 컨테이너의 80번 포트
+```
+
+#### `HEALTHCHECK` — 서비스 상태 점검
+
+```dockerfile
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD wget -qO- http://localhost/ > /dev/null || exit 1
+```
+
+| 옵션 | 의미 |
+|---|---|
+| `--interval=30s` | 30초마다 상태 확인 |
+| `--timeout=3s` | 한 번의 검사가 3초를 넘으면 실패 처리 |
+| `--start-period=5s` | 시작 직후 5초 동안 준비 시간 허용 |
+| `--retries=3` | 3번 연속 실패하면 `unhealthy` 처리 |
+| `wget -qO-` | 응답 본문을 조용히 표준 출력으로 전달 |
+| `> /dev/null` | 정상 응답 본문은 버리고 성공 여부만 사용 |
+| `|| exit 1` | HTTP 요청이 실패하면 검사 실패 코드 반환 |
+
+상태는 다음 명령으로 확인한다.
+
+```bash
+docker ps
+docker inspect --format '{{json .State.Health}}' workspace-web
+```
+
+`HEALTHCHECK`는 과제의 필수 요구는 아니지만 커스텀 포인트로 설명하기 좋다. 처음 빌드가 복잡해지면 제외하고 기본 웹 서버부터 성공시킨 뒤 추가해도 된다.
+
+#### 왜 `RUN`, `CMD`가 없는가?
+
+| 명령 | 일반적인 역할 | 이 Dockerfile에서 생략하는 이유 |
+|---|---|---|
+| `RUN` | 이미지 빌드 중 패키지 설치나 파일 변경 | NGINX와 필요한 도구가 베이스 이미지에 이미 포함됨 |
+| `CMD` | 컨테이너 실행 시 기본으로 시작할 명령 | `nginx:alpine` 이미지의 NGINX 실행 명령을 그대로 상속 |
+| `ENTRYPOINT` | 컨테이너의 고정 실행 프로그램 지정 | 베이스 이미지 설정을 변경할 필요가 없음 |
+
+필요하지 않은 명령을 억지로 추가하지 않고 베이스 이미지의 검증된 설정을 재사용하는 것이 더 단순하고 재현하기 쉽다.
+
+#### 작성 후 검증 순서
+
+```bash
+# Dockerfile 내용 확인
+cat Dockerfile
+
+# 이미지 빌드
+docker build -t developer-workspace-web:1.0 .
+
+# 이미지 생성 확인
+docker images developer-workspace-web
+
+# 컨테이너 실행 및 포트 연결
+docker run -d \
+  --name workspace-web \
+  -p 8080:80 \
+  developer-workspace-web:1.0
+
+# 실행 상태와 로그 확인
+docker ps
+docker logs workspace-web
+
+# HTTP 응답 확인
+curl -i http://localhost:8080
+```
+
+#### Dockerfile 작성 시 주의할 점
+
+- Dockerfile은 저장소 루트에 둔다.
+- 명령어는 대문자로 작성하면 일반 텍스트와 구분하기 쉽다.
+- `site/`가 `.dockerignore`에 포함되지 않았는지 확인한다.
+- `COPY`할 파일이 빌드 컨텍스트 안에 있어야 한다.
+- 토큰, 비밀번호, 개인키, `.env`를 이미지에 복사하지 않는다.
+- `EXPOSE 80`과 `docker run -p 8080:80`의 역할을 혼동하지 않는다.
+- Dockerfile을 수정한 뒤에는 이미지를 다시 빌드해야 변경이 반영된다.
+
+## 5. 단계별 실행 계획
 
 ### 1단계. 프로젝트와 실행 환경 확인
 
 #### 할 일
 
-- [ ] Git 저장소를 만들고 기본 브랜치를 `main`으로 설정한다.
-- [ ] 예상 폴더 구조를 만든다.
-- [ ] OS, 쉘, 터미널, OrbStack, Docker, Git 버전을 확인한다.
-- [ ] 출력 결과를 README의 실행 환경 표에 기록한다.
+- [x] Git 저장소를 만들고 기본 브랜치를 `main`으로 설정한다.
+- [x] 예상 폴더 구조를 만든다.
+- [x] OS, 쉘, 터미널, OrbStack, Docker, Git 버전을 확인한다.
+- [x] 출력 결과를 README의 실행 환경 표에 기록한다.
 
 #### 실행할 명령 예시
 
 ```bash
-pwd : "지금 내가 어느 폴더(디렉토리)에 서 있어?"
-uname -a : "지금 내가 사용 중인 컴퓨터(또는 서버)의 운영체제(OS) 정보가 뭐야?"
-sw_vers : "지금 내 맥(macOS)의 상세 버전 정보가 뭐야?"
-echo "$SHELL" : "지금 내가 어떤 '비서'와 대화하고 있어?"
-orb version : 'OrbStack(오브스택)'이라는 프로그램의 버전을 확인하는 명령어
-docker --version : 엔진 버전
-docker compose version : 관리 도구 버전
-git --version : 깃 버전
+pwd
+uname -a
+sw_vers
+echo "$SHELL"
+orb version
+docker --version
+docker compose version
+git --version
 ```
+
+각 명령의 의미는 [4-2. 실행 환경 확인 명령](#4-2-실행-환경-확인-명령)에서 확인한다.
 
 #### 완료 증거
 
@@ -473,20 +856,22 @@ git --version : 깃 버전
 #### 안전한 실습 흐름 예시
 
 ```bash
-mkdir -p practice/terminal/source -> -p: "중간에 없는 폴더가 있어도 에러 내지 말고, 경로에 필요한 모든 폴더를 한 번에 다 만들어줘"
+mkdir -p practice/terminal/source
 cd practice/terminal
 pwd
 ls -la
 touch source/hello.txt
-printf 'developer workspace\n' > source/hello.txt : >: 덮어쓰기. 파일이 있으면 내용을 싹 지우고 새로 씁니다., >>: 이어쓰기. 파일이 있으면 내용을 지우지 않고 맨 뒤에 내용을 추가
-cat source/hello.txt : cat은 파일의 내용을 화면에 보여주는 명령어
-cp source/hello.txt copied.txt : 안전하게 복사하고 싶다면 cp -i source/hello.txt copied.txt를 사용, copied.txt 대신 source/hello_backup.txt라고 적으면, source 폴더 안에 이름을 바꿔서 복사본을 만들 수도 있습니다.
-mv copied.txt renamed.txt : 이름 변경
+printf 'developer workspace\n' > source/hello.txt
+cat source/hello.txt
+cp source/hello.txt copied.txt
+mv copied.txt renamed.txt
 mkdir empty-directory
 rmdir empty-directory
 rm renamed.txt
 cd ../..
 ```
+
+명령과 옵션은 [4-4. 터미널 명령과 옵션](#4-4-터미널-명령과-옵션), `>`와 `>>`의 차이는 [4-5. 리다이렉션과 표준 출력](#4-5-리다이렉션과-표준-출력)에서 확인한다.
 
 #### 완료 증거
 
@@ -510,9 +895,9 @@ cd ../..
 
 #### 수행할 항목
 
-- [ ] 파일 1개의 권한을 변경 전/후로 확인한다.
-- [ ] 디렉토리 1개의 권한을 변경 전/후로 확인한다.
-- [ ] 숫자 표기와 문자 표기를 모두 설명한다.
+- [x] 파일 1개의 권한을 `755`에서 `644`로 변경하고 전/후를 확인한다.
+- [x] 디렉토리 1개의 권한을 `700`에서 `755`로 변경하고 전/후를 확인한다.
+- [x] 숫자 표기와 문자 표기를 모두 설명한다.
 
 #### 실행할 명령 예시
 
@@ -520,9 +905,13 @@ cd ../..
 mkdir -p practice/permissions/sample-dir
 touch practice/permissions/sample.txt
 
+# -d를 함께 사용하면 내부 목록이 아니라 디렉토리 자체를 확인한다.
 ls -ld practice/permissions/sample-dir
 ls -l practice/permissions/sample.txt
 
+# 디렉토리를 소유자 전용 700으로 바꾼 뒤 755로 복구하여 비교한다.
+chmod 700 practice/permissions/sample-dir
+ls -ld practice/permissions/sample-dir
 chmod 755 practice/permissions/sample-dir
 chmod 644 practice/permissions/sample.txt
 
@@ -541,9 +930,9 @@ ls -l practice/permissions/sample.txt
 
 #### 사전 확인
 
-- [ ] OrbStack 애플리케이션을 실행한다.
-- [ ] Docker 컨텍스트가 OrbStack을 가리키는지 확인한다.
-- [ ] Docker 엔진 응답 여부를 확인한다.
+- [x] OrbStack 애플리케이션을 실행한다.
+- [x] Docker 컨텍스트가 OrbStack을 가리키는지 확인한다.
+- [x] Docker 엔진 응답 여부를 확인한다.
 
 #### 실행할 명령 예시
 
@@ -572,6 +961,8 @@ docker rm basic-nginx
 ```
 
 #### Ubuntu 컨테이너 실습
+
+Ubuntu는 널리 사용되는 Linux 배포판이다. Ubuntu 이미지를 컨테이너로 실행하면 macOS 호스트와 격리된 Linux 사용자 공간에서 명령을 실습할 수 있다.
 
 ```bash
 docker run --name ubuntu-once ubuntu:24.04 \
@@ -606,6 +997,8 @@ docker rm -f ubuntu-running ubuntu-once
 #### 선택할 방식
 
 방식 A인 `nginx:alpine` 베이스 이미지와 정적 웹 콘텐츠 교체 방식을 사용한다.
+
+Dockerfile의 각 명령과 작성 이유는 [4-10. Dockerfile 구성과 명령어](#4-10-dockerfile-구성과-명령어)에서 확인한다.
 
 #### 커스텀 포인트
 
@@ -772,7 +1165,7 @@ docker volume inspect workspace-data
 - [x] 최초 커밋과 푸시
 - [x] `main` 브랜치 Ruleset 적용
 - [x] VSCode에서 GitHub 로그인
-- [ ] VSCode Source Control 연결 화면 캡처
+- [x] VSCode Git Graph에서 `main`과 `origin/main` 연결 화면 캡처
 
 #### 실행할 명령 예시
 
@@ -913,7 +1306,7 @@ rg -n -i 'password|passwd|token|secret|api[_-]?key|private[_-]?key' .
 - [ ] 토큰, 비밀번호, 개인키, 인증 코드가 없다.
 - [ ] 저장소 링크를 다른 브라우저나 로그아웃 상태에서 확인했다.
 
-## 5. 보너스 과제 진행 순서
+## 6. 보너스 과제 진행 순서
 
 필수 과제를 모두 끝낸 뒤 아래 순서로 진행한다.
 
@@ -926,7 +1319,7 @@ rg -n -i 'password|passwd|token|secret|api[_-]?key|private[_-]?key' .
 
 보너스 과제 때문에 필수 과제의 증거 수집이나 README 완성이 늦어지지 않도록 한다.
 
-## 6. 권장 진행 순서 요약
+## 7. 권장 진행 순서 요약
 
 ```text
 환경 확인
@@ -946,7 +1339,7 @@ rg -n -i 'password|passwd|token|secret|api[_-]?key|private[_-]?key' .
 → 제출
 ```
 
-## 7. 다음 작업
+## 8. 다음 작업
 
 계획서를 확인한 뒤 다음 순서로 실제 파일을 만든다.
 

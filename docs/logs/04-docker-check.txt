@@ -1,0 +1,86 @@
+OrbStack 및 Docker 엔진 점검 로그
+=================================
+
+확인 일자: 2026-07-30
+
+주의:
+- 사용자 홈 경로, Docker Engine ID, 프록시 세부 정보는 공개 저장소의
+  개인정보 및 환경정보 보호를 위해 제외했다.
+
+1. OrbStack 상태
+----------------
+
+$ orb status
+Running
+
+2. Docker 컨텍스트
+-------------------
+
+$ docker context ls
+NAME         DESCRIPTION                               DOCKER ENDPOINT
+default      Current DOCKER_HOST based configuration   unix:///var/run/docker.sock
+orbstack *   OrbStack                                  <사용자 경로 생략>/.orbstack/run/docker.sock
+
+확인:
+별표(*)가 orbstack에 있으므로 Docker CLI가 OrbStack의 Docker Engine을
+사용하고 있다.
+
+3. Docker 버전
+--------------
+
+$ docker --version
+Docker version 29.4.0, build 9d7ad9f
+
+4. Docker Engine 응답
+---------------------
+
+$ docker info
+Client:
+ Version: 29.4.0
+ Context: orbstack
+
+Server:
+ Containers: 0
+ Images: 0
+ Server Version: 29.4.0
+ Storage Driver: overlayfs
+ Logging Driver: json-file
+ Cgroup Driver: cgroupfs
+ Cgroup Version: 2
+ Kernel Version: 7.0.11-orbstack-00360-gc9bc4d96ac70
+ Operating System: OrbStack
+ OSType: linux
+ Architecture: x86_64
+ CPUs: 6
+ Total Memory: 15.69GiB
+ Product License: Community Engine
+ Firewall Backend: iptables
+
+WARNING: DOCKER_INSECURE_NO_IPTABLES_RAW is set
+
+확인:
+- Client와 Server 정보가 모두 출력됐다.
+- Docker CLI가 OrbStack의 Docker Engine과 정상 통신한다.
+- 컨테이너 내부 실행 환경은 Linux x86_64다.
+- 경고가 있지만 hello-world와 후속 컨테이너 실행은 정상 완료됐다.
+
+5. hello-world 검증
+-------------------
+
+$ docker run --rm hello-world
+Unable to find image 'hello-world:latest' locally
+Status: Downloaded newer image for hello-world:latest
+
+Hello from Docker!
+This message shows that your installation appears to be working correctly.
+
+확인:
+- Docker Hub에서 이미지를 내려받았다.
+- 이미지로 컨테이너를 만들고 실행했다.
+- 컨테이너의 표준 출력이 터미널에 전달됐다.
+- 실행 종료 후 --rm 옵션으로 컨테이너가 자동 삭제됐다.
+
+결론:
+OrbStack, Docker CLI, Docker Engine, Docker Hub 이미지 다운로드 및
+컨테이너 실행이 모두 정상 동작한다.
+
