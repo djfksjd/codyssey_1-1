@@ -1,0 +1,22 @@
+$ docker run -d --name workspace-bind -p 8082:80 \
+    --mount type=bind,source="${PWD}/site",target=/usr/share/nginx/html,readonly \
+    nginx:alpine
+3e04fae67c35
+
+$ curl http://localhost:8082
+<h1>Developer Workspace</h1>
+<p>커스텀 Docker 이미지가 정상적으로 실행 중입니다.</p>
+
+$ sed -n '/페이지 버전/p' site/index.html
+<p class="version">페이지 버전: 2 — bind mount 변경 반영 완료</p>
+
+$ curl http://localhost:8082
+<h1>Developer Workspace</h1>
+<p>커스텀 Docker 이미지가 정상적으로 실행 중입니다.</p>
+<p class="version">페이지 버전: 2 — bind mount 변경 반영 완료</p>
+
+$ docker inspect workspace-bind --format '{{range .Mounts}}{{.Type}} {{.Source}} -> {{.Destination}} RW={{.RW}}{{end}}'
+bind <저장소 경로>/site -> /usr/share/nginx/html RW=false
+
+동일한 실행 중 컨테이너를 재시작하지 않고 호스트의 site/index.html 변경이 즉시 반영되었다.
+RW=false는 컨테이너에서 호스트 파일을 수정할 수 없는 readonly 마운트임을 뜻한다.

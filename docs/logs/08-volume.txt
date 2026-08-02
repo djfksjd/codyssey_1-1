@@ -1,0 +1,29 @@
+$ docker volume create workspace-data
+workspace-data
+
+$ docker run -d --name volume-writer \
+    --mount source=workspace-data,target=/data \
+    ubuntu:24.04 sleep infinity
+11c23c049871
+
+$ docker exec volume-writer bash -lc 'echo "persistent-data" > /data/proof.txt && cat /data/proof.txt'
+persistent-data
+
+$ docker rm -f volume-writer
+volume-writer
+
+$ docker run --rm --name volume-reader \
+    --mount source=workspace-data,target=/data \
+    ubuntu:24.04 cat /data/proof.txt
+persistent-data
+
+$ docker volume inspect workspace-data
+[
+  {
+    "Driver": "local",
+    "Name": "workspace-data",
+    "Scope": "local"
+  }
+]
+
+작성자 컨테이너를 삭제한 뒤 새 컨테이너에 같은 named volume을 마운트했을 때 persistent-data가 다시 출력되어 데이터 영속성을 확인했다.

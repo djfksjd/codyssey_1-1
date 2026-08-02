@@ -1,0 +1,32 @@
+$ docker build -t developer-workspace-web:1.0 .
+Successfully built developer-workspace-web:1.0
+
+$ docker images developer-workspace-web
+REPOSITORY                TAG       IMAGE ID       SIZE
+developer-workspace-web   1.0       43a71aceaed5   62.4MB
+
+$ docker run -d --name workspace-web -p 8080:80 developer-workspace-web:1.0
+cd47b7c67b0f
+
+$ docker run -d --name workspace-web-8081 -p 8081:80 developer-workspace-web:1.0
+a964c33c37a6
+
+$ docker ps
+IMAGE                         STATUS                 PORTS                    NAMES
+developer-workspace-web:1.0   Up (healthy)           0.0.0.0:8080->80/tcp     workspace-web
+developer-workspace-web:1.0   Up (healthy)           0.0.0.0:8081->80/tcp     workspace-web-8081
+
+$ curl -i http://localhost:8080
+HTTP/1.1 200 OK
+Server: nginx/1.31.3
+Content-Type: text/html
+
+<h1>Developer Workspace</h1>
+<p>커스텀 Docker 이미지가 정상적으로 실행 중입니다.</p>
+
+$ curl http://localhost:8081
+<h1>Developer Workspace</h1>
+<p>커스텀 Docker 이미지가 정상적으로 실행 중입니다.</p>
+
+첫 빌드 시 Dockerfile이 비어 있어 "the Dockerfile cannot be empty" 오류가 발생했다.
+Dockerfile에 nginx 베이스 이미지, COPY, EXPOSE, HEALTHCHECK를 작성한 후 재빌드하여 해결했다.

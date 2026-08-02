@@ -1,0 +1,9 @@
+.git
+.gitignore
+.DS_Store
+.vscode
+.env
+docs
+practice
+README.md
+compose.yaml
