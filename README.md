@@ -17,10 +17,10 @@
 - [x] 실행 환경 및 Docker 버전 확인
 - [x] Docker 엔진 동작 점검
 - [x] Docker 이미지와 컨테이너 기본 운영
-- [ ] Dockerfile 기반 커스텀 이미지 제작
-- [ ] 포트 매핑 접속 검증
-- [ ] 바인드 마운트 변경 반영 검증
-- [ ] Docker 볼륨 영속성 검증
+- [x] Dockerfile 기반 커스텀 이미지 제작
+- [x] 포트 매핑 접속 검증
+- [x] 바인드 마운트 변경 반영 검증
+- [x] Docker 볼륨 영속성 검증
 - [x] Git 사용자 정보 및 기본 브랜치 설정
 - [x] 공개 GitHub 저장소 생성 및 원격 연결
 - [x] `main` 브랜치 Ruleset 적용
@@ -753,11 +753,106 @@ docker stats --no-stream
 
 전체 운영 로그: [docs/logs/05-docker-basic.txt](docs/logs/05-docker-basic.txt)
 
-## 8. 상세 로그
+## 8. 커스텀 Docker 이미지와 포트 매핑
+
+`nginx:alpine`을 베이스로 사용하고 `site/`를 NGINX 정적 파일 경로에 복사했다. `HEALTHCHECK`로 HTTP 응답 상태도 점검한다.
+
+```bash
+docker build -t developer-workspace-web:1.0 .
+docker run -d --name workspace-web -p 8080:80 developer-workspace-web:1.0
+docker run -d --name workspace-web-8081 -p 8081:80 developer-workspace-web:1.0
+curl -i http://localhost:8080
+curl http://localhost:8081
+```
+
+확인 결과:
+
+```text
+HTTP/1.1 200 OK
+Server: nginx/1.31.3
+workspace-web       Up (healthy)   0.0.0.0:8080->80/tcp
+workspace-web-8081  Up (healthy)   0.0.0.0:8081->80/tcp
+```
+
+같은 이미지로 만든 두 컨테이너가 서로 다른 호스트 포트에서 같은 페이지를 제공했다.
+
+![localhost 8080 포트 매핑 접속 성공](docs/images/port-mapping.png)
+
+상세 로그: [커스텀 이미지 빌드 및 실행](docs/logs/06-image-build.txt)
+
+### 8-1. 트러블슈팅 — 빈 Dockerfile
+
+첫 빌드에서 `the Dockerfile cannot be empty`가 발생했다. Dockerfile이 빈 상태여서 빌드 지시가 하나도 없는 것이 원인이었다. `FROM`, `LABEL`, `COPY`, `EXPOSE`, `HEALTHCHECK`를 작성한 후 같은 태그로 재빌드해 해결했다.
+
+## 9. 바인드 마운트 변경 반영
+
+```bash
+docker run -d --name workspace-bind -p 8082:80 \
+  --mount type=bind,source="${PWD}/site",target=/usr/share/nginx/html,readonly \
+  nginx:alpine
+curl http://localhost:8082
+```
+
+`site/index.html`에 버전 2 문구를 추가한 후, 컨테이너를 재시작하지 않고 같은 URL을 다시 조회했다.
+
+```text
+페이지 버전: 2 — bind mount 변경 반영 완료
+```
+
+호스트 파일이 실행 중인 컨테이너에 즉시 노출되는 것을 확인했다. 마운트는 `readonly`이므로 컨테이너 내부에서는 호스트 소스를 변경할 수 없다.
+
+![bind mount 변경 반영 후 페이지](docs/images/bind-after.png)
+
+상세 로그: [바인드 마운트 변경 전후](docs/logs/07-bind-mount.txt)
+
+## 10. Docker 볼륨 데이터 영속성
+
+```bash
+docker volume create workspace-data
+docker run -d --name volume-writer \
+  --mount source=workspace-data,target=/data \
+  ubuntu:24.04 sleep infinity
+docker exec volume-writer \
+  bash -lc 'echo "persistent-data" > /data/proof.txt'
+docker rm -f volume-writer
+docker run --rm --mount source=workspace-data,target=/data \
+  ubuntu:24.04 cat /data/proof.txt
+```
+
+결과:
+
+```text
+persistent-data
+```
+
+첫 컨테이너를 삭제한 뒤에도 named volume은 Docker가 별도로 관리하므로, 새 컨테이너에서 같은 데이터를 읽을 수 있었다.
+
+상세 로그: [Docker 볼륨 영속성](docs/logs/08-volume.txt)
+
+## 11. 재현 방법
+
+```bash
+git clone https://github.com/djfksjd/codyssey_1-1.git
+cd codyssey_1-1
+docker build -t developer-workspace-web:1.0 .
+docker run -d --name workspace-web -p 8080:80 developer-workspace-web:1.0
+curl -i http://localhost:8080
+```
+
+브라우저에서 <http://localhost:8080>을 열면 `Developer Workspace` 페이지가 표시된다. 실습 후에는 다음과 같이 정리한다.
+
+```bash
+docker rm -f workspace-web workspace-web-8081 workspace-bind
+```
+
+## 12. 상세 로그
 
 - [실행 환경 확인 로그](docs/logs/01-environment.txt)
 - [터미널 기본 조작 로그](docs/logs/02-terminal.txt)
 - [파일과 디렉토리 권한 로그](docs/logs/03-permissions.txt)
 - [OrbStack 및 Docker 엔진 점검 로그](docs/logs/04-docker-check.txt)
 - [Docker 이미지와 컨테이너 운영 로그](docs/logs/05-docker-basic.txt)
+- [커스텀 이미지 빌드 및 포트 매핑 로그](docs/logs/06-image-build.txt)
+- [바인드 마운트 변경 반영 로그](docs/logs/07-bind-mount.txt)
+- [Docker 볼륨 영속성 로그](docs/logs/08-volume.txt)
 - [Git/GitHub 설정 및 Ruleset 로그](docs/logs/09-git.txt)
